@@ -40,8 +40,8 @@ and not the other is invisible in either on its own. Standard library only: noth
 | `CORRIDORS` | 36 roads, 45.6 km | 2 arterias primarias asfaltadas (y=400, x=3600), 18 calles secundarias urbanas (cuadrículas de Valle Bonito y Pueblo Este), y 16 terracerías (`highway=track`, `surface=dirt`) entre los campos agrícolas |
 | `WATER` | `wid='lake_west'` | Lago Valle Bonito, 39.7 ha cuenca a x=[0, 500], y=[1500, 3000] extendiéndose al borde oeste |
 | `HILLS` | `hid='hill_spiral'` | Colina Espiral: 200 m cota en (cx=3000, cy=1000) con rampa espiral continua transitable de 4 giros (pendiente 7.3%) |
-| `PADS` | 6 pads, 102 ha | Pueblo Valle Bonito (5x4 manzanas de 100x100 m = 20 ha), Pueblo Este (3x4 manzanas de 100x100 m = 12 ha), Granja Principal Sureste (25 ha), y Granjas 1, 3, 4 (15 ha c/u) |
-| `AREAS` | 163 areas | 96 parcelas agrícolas (1134 ha, incluyendo parcelas de borde de los pueblos, parcelación PLSS y transición) y 67 bosques (220 ha, incluyendo Bosque Colina Espiral y cinturones perimetrales) |
+| `PADS` | 8 pads, 110 ha | Pueblo Valle Bonito (20 ha), Pueblo Este (12 ha), 2 Zonas Industriales Norte y Este (cuadradas de 4 ha c/u = 8 ha), Granja Principal Sureste (25 ha), y Granjas 1, 3, 4 (15 ha c/u) |
+| `AREAS` | 160 areas | 93 parcelas agrícolas (1125 ha, incluyendo mega-campos de 69.8 ha y 67.8 ha, parcelas de borde y parcelación PLSS) y 67 bosques (220 ha, incluyendo Bosque Colina Espiral y cinturones perimetrales) |
 
 ## Coordinates and encoding
 

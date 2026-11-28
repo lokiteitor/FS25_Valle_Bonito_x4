@@ -733,6 +733,21 @@ for _r in range(2):
             tags={'landuse': 'farmland'},
         )
 
+# Zona Industrial Norte: área cuadrada de 4.0 ha (200 x 200 m) frente a Pueblo Valle Bonito
+# Al norte de Ruta Principal Norte (Y=400), centrada con respecto al pueblo (X=750)
+_IND_SIDE_M = 200.0  # 4.0 ha (200 x 200 m)
+add_pad(
+    pid='pad_industrial_north',
+    name='Zona Industrial Norte',
+    kind='industry',
+    centre=(750.0, 400.0 - _IND_SIDE_M / 2.0),
+    size=(_IND_SIDE_M, _IND_SIDE_M),
+    feather_m=20.0,
+    drain_grade=0.0,
+    level=True,
+    tags={'landuse': 'farmyard', 'building': 'industrial'},
+)
+
 # Section Roads (all marked as terracerías between fields)
 _PLSS_SEC_X = (1380.0, 2425.0, 3012.5)
 _PLSS_SEC_Y = (950.0, 1525.0, 2200.0, 2750.0)
@@ -954,6 +969,20 @@ for _k in range(4):
         ring=rect_ring(3915.0, _py0, 4060.0, _py1),
         tags={'landuse': 'farmland'},
     )
+
+# Zona Industrial Este: área cuadrada de 4.0 ha (200 x 200 m) frente a Pueblo Este
+# Al oeste de Ruta Principal Este (X=3600), centrada con respecto al pueblo (Y=1800)
+add_pad(
+    pid='pad_industrial_east',
+    name='Zona Industrial Este',
+    kind='industry',
+    centre=(3600.0 - _IND_SIDE_M / 2.0, 1800.0),
+    size=(_IND_SIDE_M, _IND_SIDE_M),
+    feather_m=20.0,
+    drain_grade=0.0,
+    level=True,
+    tags={'landuse': 'farmyard', 'building': 'industrial'},
+)
 
 # Reemplazo de Parcelas 23 y 24:
 # Sector Oeste (antigua Parcela 23): 6 parcelas cuadradas de ~4 ha (192 x 182 m, ratio ~1.05)
@@ -1519,12 +1548,21 @@ def _trim_box_to_curved_obstacles(x0, y0, x1, y1, min_dim=50.0, min_area_ha=1.4)
 _X_GRID = [EDGE_CLEAR_M, 500.0, 1380.0, 2425.0, 3012.5, 3600.0, PLAYABLE_M - EDGE_CLEAR_M]
 _Y_GRID = [EDGE_CLEAR_M, 400.0, 950.0, 1525.0, 2200.0, 2750.0, 3500.0, PLAYABLE_M - EDGE_CLEAR_M]
 
+# Secciones macro unificadas para crear mega-campos de al menos 60 ha:
+# (2, 3): X=[1380, 2425], Y=[1525, 2200] -> ~67.8 ha
+# (2, 5): X=[1380, 2425], Y=[2750, 3500] -> ~69.8 ha
+_UNIFIED_MACRO_SECTIONS = {(2, 3), (2, 5)}
+
 _field_idx = 0
 for _iy in range(len(_Y_GRID) - 1):
     for _ix in range(len(_X_GRID) - 1):
         _sx0, _sx1 = _X_GRID[_ix] + 8.0, _X_GRID[_ix + 1] - 8.0
         _sy0, _sy1 = _Y_GRID[_iy] + 8.0, _Y_GRID[_iy + 1] - 8.0
-        for _px0, _py0, _px1, _py1 in _plss_subdivide_section(_sx0, _sy0, _sx1, _sy1, gap=10.0):
+        if (_ix, _iy) in _UNIFIED_MACRO_SECTIONS:
+            _sub_boxes = [(_sx0, _sy0, _sx1, _sy1)]
+        else:
+            _sub_boxes = _plss_subdivide_section(_sx0, _sy0, _sx1, _sy1, gap=10.0)
+        for _px0, _py0, _px1, _py1 in _sub_boxes:
             for _cx0, _cy0, _cx1, _cy1 in _subtract_pad_obstacles([(_px0, _py0, _px1, _py1)], min_dim=80.0):
                 _cx0, _cy0, _cx1, _cy1 = _retract_from_shelterbelts(_cx0, _cy0, _cx1, _cy1)
                 if (_cx1 - _cx0) < 70.0 or (_cy1 - _cy0) < 70.0 or (_cx1 - _cx0) * (_cy1 - _cy0) / 10000.0 < 2.5:
