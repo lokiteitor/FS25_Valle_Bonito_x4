@@ -239,6 +239,22 @@ def ellipse_ring(cx, cy, a, b, rot_deg=0.0, n=48, harmonics=()):
     return out
 
 
+def superellipse_ring(cx, cy, a, b, p=6.0, rot_deg=0.0, n=240):
+    """Sample a superellipse (|u/a|^p + |v/b|^p = 1). For p > 2, forms an engineered rounded rectangle."""
+    rot = math.radians(rot_deg)
+    c, s = math.cos(rot), math.sin(rot)
+    out = []
+    for i in range(n):
+        th = 2.0 * math.pi * i / n
+        cos_t = math.cos(th)
+        sin_t = math.sin(th)
+        u = a * (math.copysign(abs(cos_t) ** (2.0 / p), cos_t))
+        v = b * (math.copysign(abs(sin_t) ** (2.0 / p), sin_t))
+        out.append((cx + u * c - v * s, cy + u * s + v * c))
+    out.append(out[0])
+    return out
+
+
 def point_in_ring(pt, ring):
     """Ray casting point-in-polygon test."""
     x, y = pt
@@ -418,12 +434,20 @@ def add_water(wid, name, kind='lake', ring=None, axis=None, water_half_w=20.0,
     if shape:
         record['shape'] = dict(shape)
         if ring is None:
-            raw_ring = ellipse_ring(
-                shape['cx'], shape['cy'], shape['a'], shape['b'],
-                rot_deg=shape.get('rot_deg', 0.0),
-                n=shape.get('n', 240),
-                harmonics=shape.get('harmonics', ())
-            )
+            if shape.get('p', 2.0) != 2.0:
+                raw_ring = superellipse_ring(
+                    shape['cx'], shape['cy'], shape['a'], shape['b'],
+                    p=shape.get('p', 2.0),
+                    rot_deg=shape.get('rot_deg', 0.0),
+                    n=shape.get('n', 240),
+                )
+            else:
+                raw_ring = ellipse_ring(
+                    shape['cx'], shape['cy'], shape['a'], shape['b'],
+                    rot_deg=shape.get('rot_deg', 0.0),
+                    n=shape.get('n', 240),
+                    harmonics=shape.get('harmonics', ())
+                )
             ring = clip_ring_to_rect(raw_ring, 0.0, 0.0, PLAYABLE_M, PLAYABLE_M)
     if ring:
         record['ring'] = close_ring([(float(x), float(y)) for x, y in ring])
@@ -528,29 +552,25 @@ def add_hill(hid, name, cx, cy, a, b, height_m=200.0, rot_deg=0.0,
 # ==================================================================================
 # 6b. Map Features in x4 Playable Area (4096 x 4096 m)
 # ==================================================================================
-# Natural lake extending from playable area (x=[0, 500], y=[1500, 3000]) westward into border
+# Embalse artificial rectangular en x=[0, 380], y=[1525, 3275] extendiéndose hacia el borde oeste
 LAKE_WEST_SHAPE = {
-    'cx': -90.0,
-    'cy': 2250.0,
-    'a': 480.0,
-    'b': 670.0,
-    'rot_deg': -3.0,
+    'cx': -80.0,
+    'cy': 2400.0,
+    'a': 460.0,
+    'b': 875.0,
+    'p': 8.0,
+    'rot_deg': 0.0,
     'n': 240,
-    'harmonics': (
-        (0.11, 2, 0.45),
-        (0.09, 3, -0.85),
-        (0.06, 4, 1.65),
-        (0.05, 5, -2.10),
-        (0.035, 7, 0.80),
-    ),
+    'harmonics': (),
 }
 
 add_water(
     wid='lake_west',
-    name='Lago Valle Bonito',
+    name='Embalse Valle Bonito',
     kind='lake',
     depth_m=15.0,
     shape=LAKE_WEST_SHAPE,
+    tags={'natural': 'water', 'water': 'reservoir'},
 )
 
 # Natural 200 m spiral hill in x=[2500, 3500], y=[500, 1500]
@@ -1206,7 +1226,7 @@ _BORDER_BREAKS = [
     ('N', [(400.0, 500.0), (3500.0, 3600.0)]),
     ('S', [(400.0, 500.0), (3500.0, 3600.0)]),
     ('E', [(300.0, 400.0), (3400.0, 3500.0)]),
-    ('W', [(300.0, 400.0), (1450.0, 3050.0), (3400.0, 3500.0)]),
+    ('W', [(300.0, 400.0), (1450.0, 3350.0), (3400.0, 3500.0)]),
 ]
 
 _b_idx = 0
@@ -1295,6 +1315,7 @@ _CURVED_OBSTACLES = [
         LAKE_WEST_SHAPE['rot_deg'],
         LAKE_WEST_SHAPE['harmonics'],
         12.0,
+        LAKE_WEST_SHAPE.get('p', 2.0),
     ),
     (
         3000.0,
@@ -1304,6 +1325,7 @@ _CURVED_OBSTACLES = [
         15.0,
         HILL_SPIRAL_HARMONICS,
         12.0,
+        2.0,
     ),
 ]
 
@@ -1375,7 +1397,7 @@ def _subtract_pad_obstacles(boxes, min_dim=90.0, split_gap=8.0):
     return cur_boxes
 
 
-def _harmonic_q(x, y, cx, cy, a, b, rot_deg, harmonics, margin_m=12.0):
+def _harmonic_q(x, y, cx, cy, a, b, rot_deg, harmonics, margin_m=12.0, p=2.0):
     rot = math.radians(rot_deg)
     c, s = math.cos(rot), math.sin(rot)
     u_rot = (x - cx) * c + (y - cy) * s
@@ -1386,7 +1408,10 @@ def _harmonic_q(x, y, cx, cy, a, b, rot_deg, harmonics, margin_m=12.0):
         m += amp * math.sin(k * th + ph)
     a_eff = a * m + margin_m
     b_eff = b * m + margin_m
-    q = math.hypot(u_rot / a_eff, v_rot / b_eff)
+    if p == 2.0:
+        q = math.hypot(u_rot / a_eff, v_rot / b_eff)
+    else:
+        q = ((abs(u_rot) / a_eff) ** p + (abs(v_rot) / b_eff) ** p) ** (1.0 / p)
     return q, th, a_eff, b_eff
 
 
@@ -1406,9 +1431,11 @@ def _point_at_harmonic_q(q_target, th, cx, cy, a, b, rot_deg, harmonics, margin_
 
 
 def _box_touches_curve(x0, y0, x1, y1):
-    for cx, cy, a, b, rot_deg, harm, marg in _CURVED_OBSTACLES:
+    for obs in _CURVED_OBSTACLES:
+        cx, cy, a, b, rot_deg, harm, marg = obs[:7]
+        p = obs[7] if len(obs) > 7 else 2.0
         corner_qs = [
-            _harmonic_q(sx, sy, cx, cy, a, b, rot_deg, harm, marg)[0]
+            _harmonic_q(sx, sy, cx, cy, a, b, rot_deg, harm, marg, p=p)[0]
             for sx in (x0, x1)
             for sy in (y0, y1)
         ]

@@ -222,17 +222,19 @@ def grad_mag(f, dx, floor=1e-6):
     return np.maximum(np.hypot(gx, gy), floor)
 
 
-def ellipse_r(X, Y, cx, cy, a, b, rot_deg, harmonics=()):
-    """Normalised elliptical radius: 1 on the shore.
+def ellipse_r(X, Y, cx, cy, a, b, rot_deg, harmonics=(), p=2.0):
+    """Normalised elliptical or superelliptical radius: 1 on the shore.
 
-    `harmonics` are (amplitude, lobes, phase) triples modulating the radius, so the
-    shoreline is a lobed kettle rather than a drawn ellipse. They have to be the same
-    ones the vector ring uses or the water will not sit in its own basin.
+    For p == 2.0, standard ellipse. For p > 2, superellipse (engineered rounded rectangle).
+    `harmonics` are (amplitude, lobes, phase) triples modulating the radius.
     """
     c, s = math.cos(math.radians(rot_deg)), math.sin(math.radians(rot_deg))
     u = (X - cx) * c + (Y - cy) * s
     v = -(X - cx) * s + (Y - cy) * c
-    q = np.hypot(u / a, v / b)
+    if p == 2.0:
+        q = np.hypot(u / a, v / b)
+    else:
+        q = (np.abs(u / a) ** p + np.abs(v / b) ** p) ** (1.0 / p)
     if not harmonics:
         return q
     theta = np.arctan2(v / b, u / a)

@@ -86,7 +86,8 @@ def build_base(X, Y):
         if w.get('shape'):
             sh = w['shape']
             q_lake = ops.ellipse_r(X, Y, sh['cx'], sh['cy'], sh['a'], sh['b'],
-                                   sh.get('rot_deg', 0.0), sh.get('harmonics', ()))
+                                   sh.get('rot_deg', 0.0), sh.get('harmonics', ()),
+                                   p=sh.get('p', 2.0))
             w_shore = ops.smootherstep(np.clip((q_lake - 1.03) / 0.45, 0.0, 1.0))
             delta = delta * w_shore
 
@@ -235,7 +236,8 @@ def water_fields(X, Y, land):
             sh = w['shape']
             q = ops.ellipse_r(
                 X, Y, sh['cx'], sh['cy'], sh['a'], sh['b'],
-                sh.get('rot_deg', 0.0), sh.get('harmonics', ())
+                sh.get('rot_deg', 0.0), sh.get('harmonics', ()),
+                p=sh.get('p', 2.0)
             )
             depth = float(w.get('depth_m', 15.0))
             t_basin = np.clip((q - 0.35) / (1.0 - 0.35), 0.0, 1.0)
