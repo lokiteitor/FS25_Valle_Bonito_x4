@@ -1558,13 +1558,69 @@ for _iy in range(len(_Y_GRID) - 1):
     for _ix in range(len(_X_GRID) - 1):
         _sx0, _sx1 = _X_GRID[_ix] + 8.0, _X_GRID[_ix + 1] - 8.0
         _sy0, _sy1 = _Y_GRID[_iy] + 8.0, _Y_GRID[_iy + 1] - 8.0
-        if (_ix, _iy) in _UNIFIED_MACRO_SECTIONS:
+
+        if _iy == 0:
+            # Campos al norte de la Ruta Principal Norte (Y=400):
+            # Diseñados como campos rectangulares alargados y grandes
+            if _ix == 0:
+                # X=[25, 500]: subdividido horizontalmente en 2 campos alargados (ratio 2.75:1)
+                _sub_boxes = [
+                    (33.0, 33.0, 436.0, 179.5),
+                    (33.0, 189.5, 436.0, 336.0),
+                ]
+            elif _ix == 1:
+                # X=[500, 1380]: sector Zona Industrial Norte (200x200m en X=[650,850], Y=[200,400])
+                # Campo alargado norte (808x159m, 12.85 ha, ratio 5.08:1)
+                # y campo alargado este (514x136m, 6.99 ha, ratio 3.78:1)
+                _sub_boxes = [
+                    (564.0, 33.0, 1372.0, 192.0),
+                    (858.0, 200.0, 1372.0, 336.0),
+                ]
+            elif _ix == 2:
+                # X=[1380, 2425]: mega-campo rectangular alargado (1029x303m, 31.18 ha, ratio 3.40:1)
+                _sub_boxes = [(1388.0, 33.0, 2417.0, 336.0)]
+            elif _ix == 3:
+                # X=[2425, 3600]: unificado a través de X=3012.5 (no hay camino al norte de Y=400)
+                # Mega-campo rectangular alargado (1103x303m, 33.42 ha, ratio 3.64:1)
+                _sub_boxes = [(2433.0, 33.0, 3536.0, 336.0)]
+            elif _ix == 4:
+                # Ya unificado en ix=3
+                _sub_boxes = []
+            elif _ix == 5:
+                # X=[3600, 4071]: subdividido horizontalmente en 2 campos alargados (ratio 2.72:1)
+                _sub_boxes = [
+                    (3664.0, 33.0, 4063.0, 179.5),
+                    (3664.0, 189.5, 4063.0, 336.0),
+                ]
+        elif (_ix, _iy) == (3, 5):
+            # Directamente al oeste de Granja Principal Sureste (X=[2425, 3012.5], Y=[2750, 3500]):
+            # Subdividido verticalmente (Norte-Sur) en 2 campos alargados y grandes (280.8x678m, 19.03 ha, ratio 2.41:1)
+            _mx = 0.5 * (_sx0 + _sx1)
+            _sub_boxes = [
+                (_sx0, _sy0, _mx - 5.0, _sy1),
+                (_mx + 5.0, _sy0, _sx1, _sy1),
+            ]
+        elif (_ix, _iy) == (3, 4):
+            # Sector noroeste de Granja Principal (X=[2425, 3012.5], Y=[2200, 2750]):
+            # Subdividido verticalmente (Norte-Sur) en 2 campos alargados (280.8x534m, 14.99 ha, ratio 1.90:1)
+            _mx = 0.5 * (_sx0 + _sx1)
+            _sub_boxes = [
+                (_sx0, _sy0, _mx - 5.0, _sy1),
+                (_mx + 5.0, _sy0, _sx1, _sy1),
+            ]
+        elif (_ix, _iy) in _UNIFIED_MACRO_SECTIONS:
             _sub_boxes = [(_sx0, _sy0, _sx1, _sy1)]
         else:
             _sub_boxes = _plss_subdivide_section(_sx0, _sy0, _sx1, _sy1, gap=10.0)
+
         for _px0, _py0, _px1, _py1 in _sub_boxes:
-            for _cx0, _cy0, _cx1, _cy1 in _subtract_pad_obstacles([(_px0, _py0, _px1, _py1)], min_dim=80.0):
-                _cx0, _cy0, _cx1, _cy1 = _retract_from_shelterbelts(_cx0, _cy0, _cx1, _cy1)
+            if _iy == 0:
+                _cand_boxes = [(_px0, _py0, _px1, _py1)]
+            else:
+                _cand_boxes = _subtract_pad_obstacles([(_px0, _py0, _px1, _py1)], min_dim=80.0)
+            for _cx0, _cy0, _cx1, _cy1 in _cand_boxes:
+                if _iy != 0:
+                    _cx0, _cy0, _cx1, _cy1 = _retract_from_shelterbelts(_cx0, _cy0, _cx1, _cy1)
                 if (_cx1 - _cx0) < 70.0 or (_cy1 - _cy0) < 70.0 or (_cx1 - _cx0) * (_cy1 - _cy0) / 10000.0 < 2.5:
                     continue
                 _fring = _trim_box_to_curved_obstacles(_cx0, _cy0, _cx1, _cy1)
