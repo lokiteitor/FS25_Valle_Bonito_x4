@@ -611,6 +611,7 @@ add_corridor(
 )
 
 # Dirt roads (terracerías) along x = 500 and y = 3500
+# Along the town (y=400..800), x=500 is a paved secondary street (Calle Oeste)
 add_corridor(
     cid='track_x500_n',
     name='Terracería Oeste Norte (X=500)',
@@ -623,10 +624,21 @@ add_corridor(
 )
 
 add_corridor(
+    cid='road_town_nw_v0',
+    name='Calle Oeste',
+    kind='secondary',
+    axis=[(500.0, 400.0), (500.0, 800.0)],
+    half_width_m=3.5,
+    feather_m=6.0,
+    grade_max=0.05,
+    tags={'highway': 'secondary', 'name': 'Calle Oeste'},
+)
+
+add_corridor(
     cid='track_x500_s',
     name='Terracería Oeste (X=500)',
     kind='track',
-    axis=[(500.0, 400.0), (500.0, PLAYABLE_M)],
+    axis=[(500.0, 800.0), (500.0, PLAYABLE_M)],
     half_width_m=3.0,
     feather_m=6.0,
     grade_max=0.08,
@@ -644,144 +656,82 @@ add_corridor(
     tags={'highway': 'track', 'surface': 'dirt', 'name': 'Terracería Sur'},
 )
 
-# Pueblo Valle Bonito (NW): 2 cuadras / franjas lineales estilo ruso (derevnya)
-# Dos calles Norte-Sur a X=750 y X=1050, enlazadas al norte con Ruta Y=400 y al sur por conector Y=850
-add_corridor(
-    cid='road_town_nw_c1',
-    name='Calle Norte-Sur 1 (Valle Bonito)',
-    kind='secondary',
-    axis=[(750.0, 400.0), (750.0, 850.0)],
-    half_width_m=3.5,
-    feather_m=6.0,
-    grade_max=0.05,
-    tags={'highway': 'secondary', 'name': 'Calle Norte-Sur 1'},
-)
+# Pueblo Valle Bonito: Cuadrícula americana de 5x4 manzanas uniformes de 100 x 100 m
+# Entre X=500..1000 e Y=400..800
+_TOWN_NW_X0 = 500.0
+_TOWN_NW_Y0 = 400.0
+_TOWN_NW_COLS = 5
+_TOWN_NW_ROWS = 4
+_TOWN_NW_BLOCK_M = 100.0
+_TOWN_NW_SPAN_X_M = _TOWN_NW_COLS * _TOWN_NW_BLOCK_M   # 500.0 m
+_TOWN_NW_SPAN_Y_M = _TOWN_NW_ROWS * _TOWN_NW_BLOCK_M   # 400.0 m
 
-add_corridor(
-    cid='road_town_nw_c2',
-    name='Calle Norte-Sur 2 (Valle Bonito)',
-    kind='secondary',
-    axis=[(1050.0, 400.0), (1050.0, 850.0)],
-    half_width_m=3.5,
-    feather_m=6.0,
-    grade_max=0.05,
-    tags={'highway': 'secondary', 'name': 'Calle Norte-Sur 2'},
-)
-
-add_corridor(
-    cid='road_town_nw_conn_s',
-    name='Calle Conectora Sur (Valle Bonito)',
-    kind='secondary',
-    axis=[(500.0, 850.0), (1050.0, 850.0)],
-    half_width_m=3.5,
-    feather_m=6.0,
-    grade_max=0.05,
-    tags={'highway': 'secondary', 'name': 'Calle Conectora Sur'},
-)
-
-# Pads residenciales a lo largo de las 2 calles (patios y casas)
 add_pad(
-    pid='pad_town_nw_c1',
-    name='Pueblo Valle Bonito - Sector Oeste',
+    pid='pad_town_nw',
+    name='Pueblo Valle Bonito',
     kind='village',
-    centre=(750.0, 625.0),
-    size=(70.0, 410.0),
-    feather_m=15.0,
-    drain_grade=0.0,
-    level=True,
-    tags={'landuse': 'farmyard'},
-)
-
-add_pad(
-    pid='pad_town_nw_c2',
-    name='Pueblo Valle Bonito - Sector Este',
-    kind='village',
-    centre=(1050.0, 625.0),
-    size=(70.0, 410.0),
-    feather_m=15.0,
-    drain_grade=0.0,
-    level=True,
-    tags={'landuse': 'farmyard'},
-)
-
-# 24 Huertos traseros pequeños (~0.7 ha c/u) estilo ruso detrás de las casas
-for _k in range(6):
-    _yk0 = 425.0 + _k * 70.0 + 3.0
-    _yk1 = _yk0 + 64.0
-    add_field(
-        fid=f'field_vb_w{_k+1}',
-        name=f'Huerto Valle Bonito O{_k+1}',
-        ring=rect_ring(604.0, _yk0, 711.0, _yk1),
-        tags={'landuse': 'farmland'},
-    )
-    add_field(
-        fid=f'field_vb_c1_{_k+1}',
-        name=f'Huerto Valle Bonito C1-{_k+1}',
-        ring=rect_ring(789.0, _yk0, 896.0, _yk1),
-        tags={'landuse': 'farmland'},
-    )
-    add_field(
-        fid=f'field_vb_c2_{_k+1}',
-        name=f'Huerto Valle Bonito C2-{_k+1}',
-        ring=rect_ring(904.0, _yk0, 1011.0, _yk1),
-        tags={'landuse': 'farmland'},
-    )
-    add_field(
-        fid=f'field_vb_e{_k+1}',
-        name=f'Huerto Valle Bonito E{_k+1}',
-        ring=rect_ring(1089.0, _yk0, 1196.0, _yk1),
-        tags={'landuse': 'farmland'},
-    )
-
-# Zona Industrial Norte: parque industrial con cuadrículas de 100 x 100 metros (2 filas x 5 columnas = 10 ha)
-# Ocupa el área X=600..1100, Y=200..400 conectado directamente a Ruta Y=400
-_IND_N_X0 = 600.0
-_IND_N_Y0 = 200.0
-_IND_N_COLS = 5
-_IND_N_ROWS = 2
-_IND_N_BLOCK_M = 100.0
-_IND_N_SPAN_X_M = _IND_N_COLS * _IND_N_BLOCK_M   # 500.0 m
-_IND_N_SPAN_Y_M = _IND_N_ROWS * _IND_N_BLOCK_M   # 200.0 m
-
-add_pad(
-    pid='pad_industrial_north',
-    name='Zona Industrial Norte',
-    kind='industry',
-    centre=(_IND_N_X0 + _IND_N_SPAN_X_M / 2.0, _IND_N_Y0 + _IND_N_SPAN_Y_M / 2.0),
-    size=(_IND_N_SPAN_X_M, _IND_N_SPAN_Y_M),
+    centre=(_TOWN_NW_X0 + _TOWN_NW_SPAN_X_M / 2.0, _TOWN_NW_Y0 + _TOWN_NW_SPAN_Y_M / 2.0),
+    size=(_TOWN_NW_SPAN_X_M, _TOWN_NW_SPAN_Y_M),
     feather_m=20.0,
     drain_grade=0.0,
     level=True,
-    tags={'landuse': 'farmyard', 'building': 'industrial'},
+    tags={'landuse': 'farmyard'},
 )
 
-# Calles internas Norte-Sur de la cuadrícula industrial norte (conectadas a Ruta Y=400)
-for _k in range(_IND_N_COLS + 1):
-    _sx = _IND_N_X0 + _k * _IND_N_BLOCK_M
+# Calles internas Norte-Sur de Valle Bonito (X=600, 700, 800, 900, 1000; X=500 es Calle Oeste)
+for _k in range(1, _TOWN_NW_COLS + 1):
+    _sx = _TOWN_NW_X0 + _k * _TOWN_NW_BLOCK_M
     add_corridor(
-        cid=f'road_ind_n_v{_k}',
-        name=f'Calle Industrial N-S {_k+1}',
+        cid=f'road_town_nw_v{_k}',
+        name=f'Calle Norte-Sur {_k}',
         kind='secondary',
-        axis=[(_sx, _IND_N_Y0), (_sx, 400.0)],
+        axis=[(_sx, _TOWN_NW_Y0), (_sx, _TOWN_NW_Y0 + _TOWN_NW_SPAN_Y_M)],
         half_width_m=3.5,
         feather_m=6.0,
         grade_max=0.05,
-        tags={'highway': 'secondary', 'name': f'Calle Industrial N-S {_k+1}'},
+        tags={'highway': 'secondary', 'name': f'Calle Norte-Sur {_k}'},
     )
 
-# Calles internas Este-Oeste de la cuadrícula industrial norte
-for _j in range(_IND_N_ROWS):
-    _sy = _IND_N_Y0 + _j * _IND_N_BLOCK_M
+# Calles internas Este-Oeste de Valle Bonito (Y=500, 600, 700, 800; Y=400 es Ruta Principal Norte)
+for _j in range(1, _TOWN_NW_ROWS + 1):
+    _sy = _TOWN_NW_Y0 + _j * _TOWN_NW_BLOCK_M
     add_corridor(
-        cid=f'road_ind_n_h{_j}',
-        name=f'Calle Industrial E-O {_j+1}',
+        cid=f'road_town_nw_h{_j}',
+        name=f'Calle Este-Oeste {_j}',
         kind='secondary',
-        axis=[(_IND_N_X0, _sy), (_IND_N_X0 + _IND_N_SPAN_X_M, _sy)],
+        axis=[(_TOWN_NW_X0, _sy), (_TOWN_NW_X0 + _TOWN_NW_SPAN_X_M, _sy)],
         half_width_m=3.5,
         feather_m=6.0,
         grade_max=0.05,
-        tags={'highway': 'secondary', 'name': f'Calle Industrial E-O {_j+1}'},
+        tags={'highway': 'secondary', 'name': f'Calle Este-Oeste {_j}'},
     )
+
+# Parcelas agrícolas pequeñas pegadas a los bordes de la cuadrícula de Valle Bonito
+# Sector Sur (entre Calle Sur Y=800 y Terracería Y=950)
+for _k in range(4):
+    _px0 = 515.0 + _k * 120.0
+    _px1 = _px0 + 110.0
+    add_field(
+        fid=f'field_vb_s{_k+1}',
+        name=f'Parcela Borde Valle Bonito Sur {_k+1} (1.3 ha)',
+        ring=rect_ring(_px0, 815.0, _px1, 935.0),
+        tags={'landuse': 'farmland'},
+    )
+
+# Sector Este (entre Calle Este X=1000 y Terracería X=1380, Y=400..800)
+for _r in range(2):
+    _py0 = 415.0 + _r * 190.0
+    _py1 = _py0 + 175.0
+    for _c in range(2):
+        _px0 = 1015.0 + _c * 180.0
+        _px1 = _px0 + 165.0
+        _idx = _r * 2 + _c + 1
+        add_field(
+            fid=f'field_vb_e{_idx}',
+            name=f'Parcela Borde Valle Bonito Este {_idx} (2.9 ha)',
+            ring=rect_ring(_px0, _py0, _px1, _py1),
+            tags={'landuse': 'farmland'},
+        )
 
 # Section Roads (all marked as terracerías between fields)
 _PLSS_SEC_X = (1380.0, 2425.0, 3012.5)
@@ -944,132 +894,65 @@ add_pad(
     tags={'landuse': 'farmyard'},
 )
 
-# Pueblo Este: calle colectora paralela a Ruta 3600 (estilo ruso) con 8 casas y parcelas de 1.5 ha detrás
+# Pueblo Este: Cuadrícula americana de 3x4 manzanas uniformes de 100 x 100 m
+# Entre X=3600..3900 e Y=1600..2000 (reemplaza la antigua Granja 2)
 _TOWN_EAST_X0 = 3600.0
-_TOWN_EAST_COLLECTOR_X = 3740.0
 _TOWN_EAST_Y0 = 1600.0
-_TOWN_EAST_Y1 = 2100.0
-_TOWN_EAST_SPAN_Y_M = _TOWN_EAST_Y1 - _TOWN_EAST_Y0                   # 500.0 m
+_TOWN_EAST_COLS = 3
+_TOWN_EAST_ROWS = 4
+_TOWN_EAST_BLOCK_M = 100.0
+_TOWN_EAST_SPAN_X_M = _TOWN_EAST_COLS * _TOWN_EAST_BLOCK_M  # 300.0 m
+_TOWN_EAST_SPAN_Y_M = _TOWN_EAST_ROWS * _TOWN_EAST_BLOCK_M  # 400.0 m
 
-# Calle Colectora Norte-Sur paralela a Ruta 3600
-add_corridor(
-    cid='road_town_east_collector',
-    name='Calle Colectora Pueblo Este',
-    kind='secondary',
-    axis=[(_TOWN_EAST_COLLECTOR_X, _TOWN_EAST_Y0), (_TOWN_EAST_COLLECTOR_X, _TOWN_EAST_Y1)],
-    half_width_m=3.5,
-    feather_m=6.0,
-    grade_max=0.05,
-    tags={'highway': 'secondary', 'name': 'Calle Colectora Pueblo Este'},
-)
-
-# 3 Enlaces perpendiculares a la Ruta Principal Este (X=3600)
-add_corridor(
-    cid='road_town_east_link_n',
-    name='Acceso Norte Pueblo Este',
-    kind='secondary',
-    axis=[(_TOWN_EAST_X0, _TOWN_EAST_Y0), (_TOWN_EAST_COLLECTOR_X, _TOWN_EAST_Y0)],
-    half_width_m=3.5,
-    feather_m=6.0,
-    grade_max=0.05,
-    tags={'highway': 'secondary', 'name': 'Acceso Norte Pueblo Este'},
-)
-
-add_corridor(
-    cid='road_town_east_link_c',
-    name='Acceso Central Pueblo Este',
-    kind='secondary',
-    axis=[(_TOWN_EAST_X0, 1850.0), (_TOWN_EAST_COLLECTOR_X, 1850.0)],
-    half_width_m=3.5,
-    feather_m=6.0,
-    grade_max=0.05,
-    tags={'highway': 'secondary', 'name': 'Acceso Central Pueblo Este'},
-)
-
-add_corridor(
-    cid='road_town_east_link_s',
-    name='Acceso Sur Pueblo Este',
-    kind='secondary',
-    axis=[(_TOWN_EAST_X0, _TOWN_EAST_Y1), (3800.0, _TOWN_EAST_Y1)],
-    half_width_m=3.5,
-    feather_m=6.0,
-    grade_max=0.05,
-    tags={'highway': 'secondary', 'name': 'Acceso Sur Pueblo Este'},
-)
-
-# Franja residencial de casas y patios al este de la colectora
 add_pad(
     pid='pad_town_east',
     name='Pueblo Este',
     kind='village',
-    centre=(_TOWN_EAST_COLLECTOR_X + 25.0, (_TOWN_EAST_Y0 + _TOWN_EAST_Y1) / 2.0),
-    size=(50.0, _TOWN_EAST_SPAN_Y_M),
-    feather_m=15.0,
+    centre=(_TOWN_EAST_X0 + _TOWN_EAST_SPAN_X_M / 2.0, _TOWN_EAST_Y0 + _TOWN_EAST_SPAN_Y_M / 2.0),
+    size=(_TOWN_EAST_SPAN_X_M, _TOWN_EAST_SPAN_Y_M),
+    feather_m=20.0,
     drain_grade=0.0,
     level=True,
     tags={'landuse': 'farmyard'},
 )
 
-# 8 Parcelas agrícolas traseras de exactamente 1.50 ha cada una (60m ancho x 250m fondo = 15,000 m2)
-_PE_SLOT_H = _TOWN_EAST_SPAN_Y_M / 8.0  # 62.5 m
-for _k in range(8):
-    _pe_y0 = _TOWN_EAST_Y0 + _k * _PE_SLOT_H + 1.25
-    _pe_y1 = _pe_y0 + 60.0  # 60.0 m de ancho
-    # 60.0 m de ancho x 250.0 m de fondo = 15,000 m2 = 1.50 ha exactas
+# Calles internas Norte-Sur (X=3700, 3800, 3900; X=3600 ya es Ruta 3600)
+for _k in range(1, _TOWN_EAST_COLS + 1):
+    _sx = _TOWN_EAST_X0 + _k * _TOWN_EAST_BLOCK_M
+    add_corridor(
+        cid=f'road_town_east_v{_k}',
+        name=f'Calle Norte-Sur Pueblo Este {_k}',
+        kind='secondary',
+        axis=[(_sx, _TOWN_EAST_Y0), (_sx, _TOWN_EAST_Y0 + _TOWN_EAST_SPAN_Y_M)],
+        half_width_m=3.5,
+        feather_m=6.0,
+        grade_max=0.05,
+        tags={'highway': 'secondary', 'name': f'Calle Norte-Sur Pueblo Este {_k}'},
+    )
+
+# Calles internas Este-Oeste (Y=1600, 1700, 1800, 1900, 2000)
+for _j in range(_TOWN_EAST_ROWS + 1):
+    _sy = _TOWN_EAST_Y0 + _j * _TOWN_EAST_BLOCK_M
+    add_corridor(
+        cid=f'road_town_east_h{_j+1}',
+        name=f'Calle Este-Oeste Pueblo Este {_j+1}',
+        kind='secondary',
+        axis=[(_TOWN_EAST_X0, _sy), (_TOWN_EAST_X0 + _TOWN_EAST_SPAN_X_M, _sy)],
+        half_width_m=3.5,
+        feather_m=6.0,
+        grade_max=0.05,
+        tags={'highway': 'secondary', 'name': f'Calle Este-Oeste Pueblo Este {_j+1}'},
+    )
+
+# 4 Parcelas agrícolas pequeñas pegadas al borde este de la cuadrícula
+for _k in range(4):
+    _py0 = _TOWN_EAST_Y0 + _k * 100.0 + 10.0
+    _py1 = _py0 + 80.0
     add_field(
         fid=f'field_pe_{_k+1}',
-        name=f'Parcela Pueblo Este {_k+1} (1.5 ha)',
-        ring=rect_ring(3790.0, _pe_y0, 4040.0, _pe_y1),
+        name=f'Parcela Borde Pueblo Este {_k+1} (1.2 ha)',
+        ring=rect_ring(3915.0, _py0, 4060.0, _py1),
         tags={'landuse': 'farmland'},
-    )
-
-# Zona Industrial Pueblo Este: cuadrícula de 2x2 (100x100m cada bloque = 4.0 ha) en el lado sur del pueblo
-_IND_E_X0 = 3600.0
-_IND_E_Y0 = 2100.0
-_IND_E_COLS = 2
-_IND_E_ROWS = 2
-_IND_E_BLOCK_M = 100.0
-_IND_E_SPAN_X_M = _IND_E_COLS * _IND_E_BLOCK_M   # 200.0 m
-_IND_E_SPAN_Y_M = _IND_E_ROWS * _IND_E_BLOCK_M   # 200.0 m
-
-add_pad(
-    pid='pad_industrial_east',
-    name='Zona Industrial Pueblo Este',
-    kind='industry',
-    centre=(_IND_E_X0 + _IND_E_SPAN_X_M / 2.0, _IND_E_Y0 + _IND_E_SPAN_Y_M / 2.0),
-    size=(_IND_E_SPAN_X_M, _IND_E_SPAN_Y_M),
-    feather_m=15.0,
-    drain_grade=0.0,
-    level=True,
-    tags={'landuse': 'farmyard', 'building': 'industrial'},
-)
-
-# Calles internas Norte-Sur (X=3700 y X=3800; X=3600 ya es Ruta 3600)
-for _k in range(1, _IND_E_COLS + 1):
-    _sx = _IND_E_X0 + _k * _IND_E_BLOCK_M
-    add_corridor(
-        cid=f'road_ind_e_v{_k}',
-        name=f'Calle Industrial Este N-S {_k}',
-        kind='secondary',
-        axis=[(_sx, _IND_E_Y0), (_sx, _IND_E_Y0 + _IND_E_SPAN_Y_M)],
-        half_width_m=3.5,
-        feather_m=6.0,
-        grade_max=0.05,
-        tags={'highway': 'secondary', 'name': f'Calle Industrial Este N-S {_k}'},
-    )
-
-# Calles internas Este-Oeste (Y=2200 y Y=2300; Y=2100 es Acceso Sur Pueblo Este)
-for _j in range(1, _IND_E_ROWS + 1):
-    _sy = _IND_E_Y0 + _j * _IND_E_BLOCK_M
-    add_corridor(
-        cid=f'road_ind_e_h{_j}',
-        name=f'Calle Industrial Este E-O {_j}',
-        kind='secondary',
-        axis=[(_IND_E_X0, _sy), (_IND_E_X0 + _IND_E_SPAN_X_M, _sy)],
-        half_width_m=3.5,
-        feather_m=6.0,
-        grade_max=0.05,
-        tags={'highway': 'secondary', 'name': f'Calle Industrial Este E-O {_j}'},
     )
 
 # Reemplazo de Parcelas 23 y 24:
@@ -1351,37 +1234,25 @@ add_wood(
 )
 
 # 3. Espacios libres cerca de los pueblos:
-# 3A. Franja sur de Pueblo Valle Bonito (entre el pueblo y las parcelas 23/24)
+# 3A. Franja sur de Pueblo Valle Bonito
 add_wood(
     wid='wood_belt_town_nw_1',
-    name='Cortavientos Pueblo Valle Bonito Sur 1',
-    ring=rect_ring(570.0, 875.0, 740.0, 925.0),
-    leaf_type='broadleaved',
-)
-add_wood(
-    wid='wood_belt_town_nw_2',
-    name='Cortavientos Pueblo Valle Bonito Sur 2',
-    ring=rect_ring(775.0, 875.0, 945.0, 925.0),
-    leaf_type='broadleaved',
-)
-add_wood(
-    wid='wood_belt_town_nw_3',
-    name='Cortavientos Pueblo Valle Bonito Sur 3',
-    ring=rect_ring(1065.0, 875.0, 1200.0, 925.0),
+    name='Cortavientos Valle Bonito Sureste',
+    ring=rect_ring(1020.0, 815.0, 1360.0, 935.0),
     leaf_type='broadleaved',
 )
 
-# 3B. Pueblo Este: Franja norte (entre Ruta Y=1525 y el pueblo) y Franja sur (al este de zona industrial)
+# 3B. Pueblo Este: Franja norte (entre Ruta Y=1525 y el pueblo) y Franja sur (al sur de calle Y=2000)
 add_wood(
     wid='wood_belt_town_east_n',
     name='Cortavientos Norte Pueblo Este',
-    ring=rect_ring(3665.0, 1538.0, 4035.0, 1588.0),
+    ring=rect_ring(3665.0, 1538.0, 4060.0, 1588.0),
     leaf_type='broadleaved',
 )
 add_wood(
     wid='wood_belt_town_east_s',
     name='Cortavientos Sur Pueblo Este',
-    ring=rect_ring(3815.0, 2115.0, 4035.0, 2185.0),
+    ring=rect_ring(3665.0, 2015.0, 4060.0, 2065.0),
     leaf_type='broadleaved',
 )
 
@@ -1430,16 +1301,12 @@ def _retract_from_shelterbelts(x0, y0, x1, y1):
     return x0, y0, x1, y1
 
 
-# Village & Industrial bounds to protect specialized layouts from macro-PLSS slicing
+# Village bounds to protect specialized layouts from macro-PLSS slicing
 _VILLAGE_OBSTACLES = [
-    # Pueblo Valle Bonito: area encompassing 2 street axes and small rear garden plots
-    (595.0, 395.0, 1205.0, 875.0),
-    # Pueblo Este: area encompassing collector road, house yards and 1.5 ha parcels
-    (3595.0, 1595.0, 4045.0, 2105.0),
-    # Zona Industrial Norte: cuadrícula 5x2 de 100x100m (X=600..1100, Y=200..400)
-    (595.0, 195.0, 1105.0, 405.0),
-    # Zona Industrial Pueblo Este: cuadrícula 2x2 de 100x100m (X=3600..3800, Y=2100..2300)
-    (3595.0, 2095.0, 3805.0, 2305.0),
+    # Pueblo Valle Bonito: área de la cuadrícula urbana y sus parcelas de borde
+    (495.0, 395.0, 1375.0, 945.0),
+    # Pueblo Este: área de la cuadrícula urbana y sus parcelas de borde este y cortavientos
+    (3595.0, 1530.0, 4070.0, 2075.0),
     # Sector Parcelas 23 y 24: parcelas cuadradas de 4 ha y rectangulares de 8 ha
     (560.0, 946.0, 1376.0, 1521.0),
     # Sector Parcelas 34 y 35: subdivididas en campos rectangulares
